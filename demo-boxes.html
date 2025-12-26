@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo - MessageBox & InputBox</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #00D4AA;
+            --primary-dark: #00B894;
+            --secondary: #6C5CE7;
+            --accent: #FDCB6E;
+            --dark: #2D3436;
+            --darker: #1A1D1F;
+            --light: #F8F9FA;
+            --gray: #636E72;
+            --success: #00B894;
+            --error: #FF7675;
+            --white: #FFFFFF;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
+            color: var(--white);
+            min-height: 100vh;
+            padding: 3rem 2rem;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .header h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+        
+        .header p {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+        
+        .demo-section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .demo-section h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+        
+        .demo-section p {
+            color: var(--gray);
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+        
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        
+        .demo-btn {
+            padding: 1rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .demo-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .demo-btn.success {
+            background: linear-gradient(135deg, #00B894 0%, #00A378 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 184, 148, 0.3);
+        }
+        
+        .demo-btn.error {
+            background: linear-gradient(135deg, #FF7675 0%, #D63031 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(255, 118, 117, 0.3);
+        }
+        
+        .demo-btn.warning {
+            background: linear-gradient(135deg, #FDCB6E 0%, #E17055 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(253, 203, 110, 0.3);
+        }
+        
+        .demo-btn.info {
+            background: linear-gradient(135deg, #6C5CE7 0%, #5F3DC4 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(108, 92, 231, 0.3);
+        }
+        
+        .demo-btn.primary {
+            background: linear-gradient(135deg, #00D4AA 0%, #00B894 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 212, 170, 0.3);
+        }
+        
+        .code-example {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            overflow-x: auto;
+        }
+        
+        .code-example pre {
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            color: var(--primary);
+            line-height: 1.6;
+        }
+        
+        .result-box {
+            background: rgba(0, 212, 170, 0.1);
+            border: 1px solid var(--primary);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-top: 1rem;
+            display: none;
+        }
+        
+        .result-box.show {
+            display: block;
+        }
+        
+        .result-box h4 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .result-box pre {
+            color: white;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-cube"></i> Box Components Demo</h1>
+            <p>Sistema de MessageBox e InputBox reutilizable</p>
+        </div>
+        
+        <!-- MESSAGEBOX DEMOS -->
+        <div class="demo-section">
+            <h2><i class="fas fa-comment-dots"></i> MessageBox - Alertas</h2>
+            <p>Diferentes tipos de mensajes para tu aplicación</p>
+            
+            <div class="buttons-grid">
+                <button class="demo-btn success" onclick="demoSuccess()">
+                    <i class="fas fa-check-circle"></i> Success
+                </button>
+                
+                <button class="demo-btn error" onclick="demoError()">
+                    <i class="fas fa-times-circle"></i> Error
+                </button>
+                
+                <button class="demo-btn warning" onclick="demoWarning()">
+                    <i class="fas fa-exclamation-triangle"></i> Warning
+                </button>
+                
+                <button class="demo-btn info" onclick="demoInfo()">
+                    <i class="fas fa-info-circle"></i> Info
+                </button>
+            </div>
+            
+            <div class="code-example">
+                <pre>msgBox.success('Operación exitosa', '¡Éxito!', 3000);
+msgBox.error('Algo salió mal', 'Error');
+msgBox.warning('Ten cuidado', 'Advertencia');
+msgBox.info('Dato importante', 'Información');</pre>
+            </div>
+        </div>
+        
+        <!-- MESSAGEBOX CONFIRMACIONES -->
+        <div class="demo-section">
+            <h2><i class="fas fa-question-circle"></i> MessageBox - Confirmaciones</h2>
+            <p>Confirmaciones con callbacks</p>
+            
+            <div class="buttons-grid">
+                <button class="demo-btn primary" onclick="demoConfirm()">
+                    <i class="fas fa-check"></i> Confirm
+                </button>
+                
+                <button class="demo-btn warning" onclick="demoDelete()">
+                    <i class="fas fa-trash"></i> Delete
+                </button>
+                
+                <button class="demo-btn info" onclick="demoPrompt()">
+                    <i class="fas fa-keyboard"></i> Prompt
+                </button>
+                
+                <button class="demo-btn primary" onclick="demoCustom()">
+                    <i class="fas fa-cog"></i> Custom
+                </button>
+            </div>
+            
+            <div id="result-confirm" class="result-box">
+                <h4>Resultado:</h4>
+                <pre id="result-confirm-text"></pre>
+            </div>
+            
+            <div class="code-example">
+                <pre>msgBox.confirm('¿Continuar?', '¿Confirmar?', 
+    () => console.log('Confirmado'),
+    () => console.log('Cancelado')
+);
+
+msgBox.delete('Esto no se puede deshacer', '¿Eliminar?',
+    () => console.log('Eliminado')
+);
+
+msgBox.prompt('Ingresa tu nombre', 'Nombre', 'Juan...',
+    (result) => console.log(result.value)
+);</pre>
+            </div>
+        </div>
+        
+        <!-- INPUTBOX DEMOS -->
+        <div class="demo-section">
+            <h2><i class="fas fa-edit"></i> InputBox - Inputs Simples</h2>
+            <p>Inputs rápidos con validación</p>
+            
+            <div class="buttons-grid">
+                <button class="demo-btn primary" onclick="demoInputText()">
+                    <i class="fas fa-font"></i> Text
+                </button>
+                
+                <button class="demo-btn primary" onclick="demoInputEmail()">
+                    <i class="fas fa-envelope"></i> Email
+                </button>
+                
+                <button class="demo-btn primary" onclick="demoInputNumber()">
+                    <i class="fas fa-hashtag"></i> Number
+                </button>
+                
+                <button class="demo-btn primary" onclick="demoInputPassword()">
+                    <i class="fas fa-lock"></i> Password
+                </button>
+                
+                <button class="demo-btn primary" onclick="demoInputTextarea()">
+                    <i class="fas fa-align-left"></i> Textarea
+                </button>
+            </div>
+            
+            <div id="result-input" class="result-box">
+                <h4>Resultado:</h4>
+                <pre id="result-input-text"></pre>
+            </div>
+            
+            <div class="code-example">
+                <pre>const result = await inputBox.text('Nombre', 'Juan Pérez');
+const email = await inputBox.email('Email');
+const num = await inputBox.number('Cantidad');
+const pass = await inputBox.password('Nueva contraseña');
+const text = await inputBox.textarea('Descripción');</pre>
+            </div>
+        </div>
+        
+        <!-- INPUTBOX FORMULARIO COMPLETO -->
+        <div class="demo-section">
+            <h2><i class="fas fa-list-alt"></i> InputBox - Formulario Completo</h2>
+            <p>Formulario multi-campo con validación</p>
+            
+            <div class="buttons-grid">
+                <button class="demo-btn success" onclick="demoFormUsuario()">
+                    <i class="fas fa-user-plus"></i> Nuevo Usuario
+                </button>
+                
+                <button class="demo-btn info" onclick="demoFormProducto()">
+                    <i class="fas fa-box"></i> Nuevo Producto
+                </button>
+                
+                <button class="demo-btn warning" onclick="demoFormContacto()">
+                    <i class="fas fa-phone"></i> Contacto
+                </button>
+            </div>
+            
+            <div id="result-form" class="result-box">
+                <h4>Datos del formulario:</h4>
+                <pre id="result-form-text"></pre>
+            </div>
+            
+            <div class="code-example">
+                <pre>const result = await inputBox.show({
+    title: 'Nuevo Usuario',
+    fields: [
+        { name: 'nombre', label: 'Nombre', type: 'text', required: true },
+        { name: 'email', label: 'Email', type: 'email', required: true },
+        { name: 'rol', label: 'Rol', type: 'select', options: [...] },
+        { name: 'activo', label: 'Activo', type: 'checkbox' }
+    ],
+    validate: (values) => { /* validación custom */ }
+});</pre>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/MessageBox.js"></script>
+    <script src="js/InputBox.js"></script>
+    <script>
+        // ========================================
+        // MESSAGEBOX DEMOS
+        // ========================================
+        
+        function demoSuccess() {
+            msgBox.success('Operación completada exitosamente', '¡Perfecto!', 3000);
+        }
+        
+        function demoError() {
+            msgBox.error('No se pudo conectar con el servidor', 'Error de Conexión');
+        }
+        
+        function demoWarning() {
+            msgBox.warning('Esta acción podría tener consecuencias', '⚠️ Advertencia');
+        }
+        
+        function demoInfo() {
+            msgBox.info('Recuerda guardar tus cambios antes de salir', 'Recordatorio');
+        }
+        
+        function demoConfirm() {
+            msgBox.confirm(
+                '¿Estás seguro de que deseas continuar con esta acción?',
+                '¿Confirmar acción?',
+                () => showResult('confirm', 'Usuario confirmó'),
+                () => showResult('confirm', 'Usuario canceló')
+            );
+        }
+        
+        function demoDelete() {
+            msgBox.delete(
+                'Esta acción no se puede deshacer. Todos los datos asociados serán eliminados permanentemente.',
+                '⚠️ ¿Eliminar definitivamente?',
+                () => showResult('confirm', 'Elemento eliminado'),
+                () => showResult('confirm', 'Eliminación cancelada')
+            );
+        }
+        
+        async function demoPrompt() {
+            const result = await msgBox.prompt(
+                '¿Cómo te llamas?',
+                'Ingresa tu nombre',
+                'Nombre completo...'
+            );
+            
+            if (result && result.value) {
+                showResult('confirm', `Nombre ingresado: "${result.value}"`);
+            } else {
+                showResult('confirm', 'Cancelado o vacío');
+            }
+        }
+        
+        function demoCustom() {
+            msgBox.show({
+                type: 'question',
+                title: '🎨 Opciones Avanzadas',
+                message: 'Selecciona una acción para continuar',
+                buttons: [
+                    { text: 'Cancelar', action: 'cancel', type: 'secondary' },
+                    { text: 'Guardar Borrador', action: 'draft', type: 'info' },
+                    { text: 'Publicar', action: 'publish', type: 'primary' }
+                ],
+                onConfirm: (result) => {
+                    showResult('confirm', `Acción seleccionada: ${result}`);
+                }
+            });
+        }
+        
+        // ========================================
+        // INPUTBOX DEMOS - SIMPLES
+        // ========================================
+        
+        async function demoInputText() {
+            const result = await inputBox.text('Nombre del producto', 'Laptop HP', true);
+            if (result) {
+                showResult('input', `Texto ingresado: "${result.value}"`);
+            }
+        }
+        
+        async function demoInputEmail() {
+            const result = await inputBox.email('Ingresa tu correo electrónico');
+            if (result) {
+                showResult('input', `Email: ${result.email}`);
+            }
+        }
+        
+        async function demoInputNumber() {
+            const result = await inputBox.number('Cantidad de productos', '1', true);
+            if (result) {
+                showResult('input', `Cantidad: ${result.value}`);
+            }
+        }
+        
+        async function demoInputPassword() {
+            const result = await inputBox.password('Crea una nueva contraseña');
+            if (result) {
+                showResult('input', `Contraseña ingresada (${result.password.length} caracteres)`);
+            }
+        }
+        
+        async function demoInputTextarea() {
+            const result = await inputBox.textarea('Descripción del producto', 'Escribe una descripción detallada...', true, 5);
+            if (result) {
+                showResult('input', `Descripción (${result.value.length} caracteres): "${result.value.substring(0, 50)}..."`);
+            }
+        }
+        
+        // ========================================
+        // INPUTBOX DEMOS - FORMULARIOS
+        // ========================================
+        
+        async function demoFormUsuario() {
+            const result = await inputBox.show({
+                title: 'Nuevo Usuario',
+                description: 'Complete los datos del nuevo usuario del sistema',
+                icon: '👤',
+                fields: [
+                    { 
+                        name: 'nombre', 
+                        label: 'Nombre completo', 
+                        type: 'text', 
+                        placeholder: 'Juan Pérez',
+                        required: true,
+                        icon: 'fas fa-user'
+                    },
+                    { 
+                        name: 'email', 
+                        label: 'Correo electrónico', 
+                        type: 'email', 
+                        placeholder: 'juan@ejemplo.com',
+                        required: true,
+                        icon: 'fas fa-envelope'
+                    },
+                    { 
+                        name: 'rol', 
+                        label: 'Rol en el sistema', 
+                        type: 'select',
+                        required: true,
+                        options: [
+                            { value: 'admin', label: 'Administrador' },
+                            { value: 'editor', label: 'Editor' },
+                            { value: 'user', label: 'Usuario' },
+                            { value: 'guest', label: 'Invitado' }
+                        ]
+                    },
+                    { 
+                        name: 'password', 
+                        label: 'Contraseña', 
+                        type: 'password',
+                        placeholder: '••••••••',
+                        required: true,
+                        minLength: 8,
+                        icon: 'fas fa-lock'
+                    },
+                    { 
+                        name: 'activo', 
+                        label: 'Usuario activo (puede iniciar sesión)', 
+                        type: 'checkbox',
+                        value: true
+                    }
+                ],
+                confirmText: 'Crear Usuario',
+                validate: (values) => {
+                    if (values.password.length < 8) {
+                        return 'La contraseña debe tener al menos 8 caracteres';
+                    }
+                    return true;
+                }
+            });
+            
+            if (result) {
+                showResult('form', JSON.stringify(result, null, 2));
+            }
+        }
+        
+        async function demoFormProducto() {
+            const result = await inputBox.show({
+                title: 'Nuevo Producto',
+                description: 'Agrega un nuevo producto al inventario',
+                icon: '📦',
+                fields: [
+                    { 
+                        name: 'nombre', 
+                        label: 'Nombre del producto', 
+                        type: 'text', 
+                        placeholder: 'Laptop Dell XPS 15',
+                        required: true,
+                        icon: 'fas fa-box'
+                    },
+                    { 
+                        name: 'precio', 
+                        label: 'Precio (USD)', 
+                        type: 'number', 
+                        placeholder: '999.99',
+                        required: true,
+                        icon: 'fas fa-dollar-sign'
+                    },
+                    { 
+                        name: 'categoria', 
+                        label: 'Categoría', 
+                        type: 'select',
+                        required: true,
+                        options: [
+                            { value: 'electronica', label: 'Electrónica' },
+                            { value: 'ropa', label: 'Ropa' },
+                            { value: 'hogar', label: 'Hogar' },
+                            { value: 'deportes', label: 'Deportes' }
+                        ]
+                    },
+                    { 
+                        name: 'stock', 
+                        label: 'Cantidad en stock', 
+                        type: 'number', 
+                        placeholder: '10',
+                        required: true,
+                        icon: 'fas fa-warehouse'
+                    },
+                    { 
+                        name: 'descripcion', 
+                        label: 'Descripción', 
+                        type: 'textarea',
+                        placeholder: 'Describe las características del producto...',
+                        rows: 4
+                    },
+                    { 
+                        name: 'destacado', 
+                        label: 'Producto destacado en la página principal', 
+                        type: 'checkbox'
+                    }
+                ],
+                confirmText: 'Agregar Producto'
+            });
+            
+            if (result) {
+                showResult('form', JSON.stringify(result, null, 2));
+            }
+        }
+        
+        async function demoFormContacto() {
+            const result = await inputBox.show({
+                title: 'Formulario de Contacto',
+                description: 'Envíanos un mensaje y te responderemos pronto',
+                icon: '📧',
+                fields: [
+                    { 
+                        name: 'nombre', 
+                        label: 'Tu nombre', 
+                        type: 'text', 
+                        placeholder: 'Nombre completo',
+                        required: true,
+                        icon: 'fas fa-user'
+                    },
+                    { 
+                        name: 'email', 
+                        label: 'Tu email', 
+                        type: 'email', 
+                        placeholder: 'tu@email.com',
+                        required: true,
+                        icon: 'fas fa-envelope'
+                    },
+                    { 
+                        name: 'telefono', 
+                        label: 'Teléfono (opcional)', 
+                        type: 'text', 
+                        placeholder: '+54 xxx xxx xxxx',
+                        icon: 'fas fa-phone'
+                    },
+                    { 
+                        name: 'asunto', 
+                        label: 'Asunto', 
+                        type: 'select',
+                        required: true,
+                        options: [
+                            { value: 'consulta', label: 'Consulta general' },
+                            { value: 'soporte', label: 'Soporte técnico' },
+                            { value: 'ventas', label: 'Información de ventas' },
+                            { value: 'reclamo', label: 'Reclamo' }
+                        ]
+                    },
+                    { 
+                        name: 'mensaje', 
+                        label: 'Mensaje', 
+                        type: 'textarea',
+                        placeholder: 'Escribe tu mensaje aquí...',
+                        required: true,
+                        rows: 5
+                    },
+                    { 
+                        name: 'newsletter', 
+                        label: 'Quiero recibir novedades por email', 
+                        type: 'checkbox'
+                    }
+                ],
+                confirmText: 'Enviar Mensaje',
+                cancelText: 'Cancelar'
+            });
+            
+            if (result) {
+                showResult('form', JSON.stringify(result, null, 2));
+                msgBox.success('Tu mensaje ha sido enviado. Te responderemos pronto.', '¡Mensaje Enviado!', 3000);
+            }
+        }
+        
+        // ========================================
+        // HELPER FUNCTIONS
+        // ========================================
+        
+        function showResult(type, text) {
+            const resultBox = document.getElementById(`result-${type}`);
+            const resultText = document.getElementById(`result-${type}-text`);
+            
+            resultText.textContent = text;
+            resultBox.classList.add('show');
+            
+            setTimeout(() => {
+                resultBox.classList.remove('show');
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
