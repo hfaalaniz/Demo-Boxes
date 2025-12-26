@@ -141,88 +141,6 @@ const desc = await inputBox.textarea('Descripción', 'Escribe aquí...', true, 5
 console.log(desc.value);
 ```
 
-### Formulario Completo
-
-```javascript
-const usuario = await inputBox.show({
-    title: 'Nuevo Usuario',
-    description: 'Complete los datos del usuario',
-    icon: '👤',
-    fields: [
-        { 
-            name: 'nombre', 
-            label: 'Nombre completo', 
-            type: 'text', 
-            placeholder: 'Juan Pérez',
-            required: true,
-            icon: 'fas fa-user'
-        },
-        { 
-            name: 'email', 
-            label: 'Email', 
-            type: 'email', 
-            placeholder: 'juan@ejemplo.com',
-            required: true,
-            icon: 'fas fa-envelope'
-        },
-        { 
-            name: 'rol', 
-            label: 'Rol', 
-            type: 'select',
-            required: true,
-            options: [
-                { value: 'admin', label: 'Administrador' },
-                { value: 'user', label: 'Usuario' },
-                { value: 'guest', label: 'Invitado' }
-            ]
-        },
-        { 
-            name: 'password', 
-            label: 'Contraseña', 
-            type: 'password',
-            required: true,
-            minLength: 8,
-            icon: 'fas fa-lock'
-        },
-        { 
-            name: 'bio', 
-            label: 'Biografía', 
-            type: 'textarea',
-            placeholder: 'Cuéntanos sobre ti...',
-            rows: 4
-        },
-        { 
-            name: 'activo', 
-            label: 'Usuario activo', 
-            type: 'checkbox',
-            value: true
-        }
-    ],
-    confirmText: 'Crear Usuario',
-    cancelText: 'Cancelar',
-    showCancel: true,
-    validate: (values) => {
-        if (values.password.length < 8) {
-            return 'La contraseña debe tener al menos 8 caracteres';
-        }
-        return true;
-    },
-    onConfirm: (values) => {
-        console.log('Usuario creado:', values);
-    }
-});
-
-// Resultado:
-// {
-//     nombre: "Juan Pérez",
-//     email: "juan@ejemplo.com",
-//     rol: "admin",
-//     password: "********",
-//     bio: "...",
-//     activo: true
-// }
-```
-
 ## 🎨 Tipos de Campos Soportados
 
 | Tipo | Descripción | Validación |
@@ -364,4 +282,4 @@ MIT License - Libre para uso personal y comercial.
 
 ---
 
-**Desarrollado con ❤️ para aplicaciones web modernas**
+**Desarrollado con ❤️ por mi para aplicaciones web modernas**
